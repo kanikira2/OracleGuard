@@ -1,0 +1,9 @@
+{
+ "operations": 19,
+ "tests_returned": 54,
+ "tests_valid": 53,
+ "assertions_returned": 184,
+ "assertions_valid": 182,
+ "parse_failures": 5,
+ "seconds": 6527.7
+}

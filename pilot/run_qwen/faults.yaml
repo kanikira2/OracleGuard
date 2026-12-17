@@ -1,0 +1,59 @@
+# Seeded faults for the Swagger Petstore v3 pilot. The proxy applies them to responses only, so the
+# service's code and stored data are untouched. Edit freely, but fix the list before generating tests
+# and report it in the paper (it is copied into the results automatically).
+faults:
+  - id: F1
+    operation: GET /pet/{petId}
+    kind: enum_swap
+    field: $.status
+    map: {available: pending, pending: sold, sold: available}
+    when: always
+    description: Pet status reported wrongly when read back
+  - id: F2
+    operation: POST /pet
+    kind: delete_field
+    field: $.tags
+    when: always
+    description: Created pet is returned without its tags
+  - id: F3
+    operation: GET /store/order/{orderId}
+    kind: off_by_one
+    field: $.quantity
+    when: always
+    description: Order quantity off by one when read back
+  - id: F4
+    operation: POST /store/order
+    kind: bool_flip
+    field: $.complete
+    when: always
+    description: Order completion flag inverted on creation
+  - id: F5
+    operation: GET /user/{username}
+    kind: string_case
+    field: $.email
+    when: always
+    description: User e-mail returned in upper case
+  - id: F6
+    operation: GET /pet/findByStatus
+    kind: drop_last
+    field: $
+    when: always
+    description: Status search drops the last matching pet
+  - id: F7
+    operation: PUT /pet
+    kind: status
+    to: 201
+    when: always
+    description: Update returns 201 instead of 200
+  - id: F8
+    operation: GET /user/login
+    kind: status
+    to: 202
+    when: always
+    description: Login returns 202 instead of 200
+  - id: F9
+    operation: PUT /user/{username}
+    kind: status
+    to: 204
+    when: always
+    description: User update returns 204 instead of 200

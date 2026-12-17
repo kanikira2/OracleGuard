@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite the article below."
+title: "OracleGuard and SynthAPI-Oracle v2: replication package"
+authors:
+  - family-names: Kanikaram
+    given-names: Kiran Paul
+    email: kanikira2@gmail.com
+version: 2.0.0
+date-released: 2026-12-04
+license: MIT
+type: software
+keywords: [test oracle problem, large language models, hallucination, REST API testing, selective risk control, human-in-the-loop]

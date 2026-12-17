@@ -1,0 +1,336 @@
+{
+ "provenance": {
+  "fixture": false,
+  "llm_provider": "openai",
+  "llm_model": "qwen2.5-coder:7b",
+  "llm_model_note": "Qwen2.5-Coder 7B Instruct via Ollama (Intel CPU), dae161e27b0e; Petstore image digest sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93",
+  "temperature": 0.7,
+  "service": "Swagger Petstore",
+  "service_version": "1.0.17",
+  "n_runs": 5,
+  "k_resamples": 3,
+  "tests_per_operation": 3,
+  "date": "2026-12-14",
+  "synthetic_model_meta": {
+   "tau": 0.44,
+   "theta": 0.03283516385443983,
+   "rho": 0.8,
+   "train_seeds": [
+    0,
+    1,
+    2
+   ],
+   "cal_seeds": [
+    3
+   ],
+   "synthetic_F1_at_tau": 0.9329600248872297
+  }
+ },
+ "generation": {
+  "operations": 19,
+  "tests_returned": 54,
+  "tests_valid": 53,
+  "assertions_returned": 184,
+  "assertions_valid": 182,
+  "parse_failures": 5,
+  "seconds": 6527.7
+ },
+ "labels": {
+  "n_assertions": 182,
+  "n_labelled_used": 182,
+  "n_unlabelled": 0,
+  "n_unsure": 0,
+  "class_counts": {
+   "VALID": 102,
+   "H4": 33,
+   "H2": 16,
+   "H1": 12,
+   "H3": 10,
+   "H5": 9
+  },
+  "halluc_rate": 0.43956043956043955
+ },
+ "faults": {
+  "seeded": 9,
+  "reachable": [
+   "F8",
+   "F9"
+  ],
+  "n_reachable": 2,
+  "revealing_assertions": 2,
+  "service_defects_found": 16,
+  "service_defect_examples": [
+   {
+    "aid": "T002.0",
+    "operation": "POST /pet",
+    "description": "status == 400"
+   },
+   {
+    "aid": "T005.1",
+    "operation": "GET /pet/findByStatus",
+    "description": "$[*].status in [\"pending\", \"sold\"]"
+   },
+   {
+    "aid": "T005.3",
+    "operation": "GET /pet/findByStatus",
+    "description": "$[*].name is of type \"string\""
+   },
+   {
+    "aid": "T005.4",
+    "operation": "GET /pet/findByStatus",
+    "description": "$[*].photoUrls is of type \"array\""
+   },
+   {
+    "aid": "T005.5",
+    "operation": "GET /pet/findByStatus",
+    "description": "$[*].tags is of type \"array\""
+   },
+   {
+    "aid": "T021.2",
+    "operation": "GET /store/inventory",
+    "description": "$.available is present and not null"
+   },
+   {
+    "aid": "T021.3",
+    "operation": "GET /store/inventory",
+    "description": "$.pending is present and not null"
+   },
+   {
+    "aid": "T021.4",
+    "operation": "GET /store/inventory",
+    "description": "$.sold is present and not null"
+   },
+   {
+    "aid": "T022.1",
+    "operation": "GET /store/inventory",
+    "description": "$.available is of type \"integer\""
+   },
+   {
+    "aid": "T022.2",
+    "operation": "GET /store/inventory",
+    "description": "$.pending is of type \"integer\""
+   }
+  ]
+ },
+ "signals_by_class": {
+  "G": {
+   "H1": 0.167,
+   "H2": 0.625,
+   "H3": 0.6,
+   "H4": 0.515,
+   "H5": 0.556,
+   "REVEALING": 0.5,
+   "VALID": 0.62
+  },
+  "E": {
+   "H1": 0.167,
+   "H2": 0.312,
+   "H3": 0.3,
+   "H4": 0.212,
+   "H5": 0.667,
+   "REVEALING": 0.0,
+   "VALID": 0.42
+  },
+  "D": {
+   "H1": 0.083,
+   "H2": 0.0,
+   "H3": 0.0,
+   "H4": 0.0,
+   "H5": 0.0,
+   "REVEALING": 0.0,
+   "VALID": 0.02
+  },
+  "M": {
+   "H1": 0.333,
+   "H2": 0.467,
+   "H3": 0.5,
+   "H4": 0.833,
+   "H5": 0.556,
+   "REVEALING": NaN,
+   "VALID": 0.683
+  },
+  "C": {
+   "H1": 0.361,
+   "H2": 0.688,
+   "H3": 0.633,
+   "H4": 0.505,
+   "H5": 0.333,
+   "REVEALING": 1.0,
+   "VALID": 0.623
+  }
+ },
+ "stable_failures": {
+  "share": 0.6318681318681318,
+  "composition": {
+   "VALID": 57,
+   "H4": 26,
+   "H2": 11,
+   "H1": 9,
+   "H3": 7,
+   "H5": 3,
+   "REVEALING": 2
+  }
+ },
+ "methods": {
+  "B1 Spec validation": {
+   "P": 0.5063291139240507,
+   "R": 0.5,
+   "F1": 0.5031446540880503,
+   "RHR": 0.3883495145631068,
+   "FDC": 0.5,
+   "VR": 0.6176470588235294,
+   "AUROC": 0.5588235294117647,
+   "AUPRC": 0.4729447767422451
+  },
+  "B2 Execution filter": {
+   "P": 0.48717948717948717,
+   "R": 0.7125,
+   "F1": 0.5786802030456852,
+   "RHR": 0.35384615384615387,
+   "FDC": 0.0,
+   "VR": 0.4117647058823529,
+   "AUROC": 0.5621323529411765,
+   "AUPRC": 0.47348901098901097
+  },
+  "B3 Self-consistency": {
+   "P": 0.5277777777777778,
+   "R": 0.475,
+   "F1": 0.5,
+   "RHR": 0.38181818181818183,
+   "FDC": 1.0,
+   "VR": 0.6666666666666666,
+   "AUROC": 0.5731617647058823,
+   "AUPRC": 0.4897210593639165
+  },
+  "B4 Spec + execution": {
+   "P": 0.4774193548387097,
+   "R": 0.925,
+   "F1": 0.6297872340425532,
+   "RHR": 0.2222222222222222,
+   "FDC": 0.0,
+   "VR": 0.20588235294117646
+  },
+  "B5 Execution + mutation": {
+   "P": 0.48175182481751827,
+   "R": 0.825,
+   "F1": 0.6082949308755761,
+   "RHR": 0.3111111111111111,
+   "FDC": 0.0,
+   "VR": 0.30392156862745096
+  },
+  "OracleGuard (auto)": {
+   "P": 0.4726027397260274,
+   "R": 0.8625,
+   "F1": 0.6106194690265486,
+   "RHR": 0.3055555555555556,
+   "FDC": 0.0,
+   "VR": 0.24509803921568626,
+   "AUROC": 0.5756740196078431,
+   "AUPRC": 0.49096062057226547,
+   "Brier": 0.39621833815766666,
+   "mean_risk": 0.7069909530057689
+  },
+  "OracleGuard + triage queue": {
+   "P": 0.6808341371601639,
+   "R": 0.8241250000000001,
+   "F1": 0.7455513147911194,
+   "RHR": 0.16503276882991524,
+   "FDC": 0.9175,
+   "VR": 0.6968137254901962,
+   "Load": 0.5164835164835165
+  },
+  "OracleGuard + triage queue (perfect reviewer)": {
+   "P": 0.71875,
+   "R": 0.8625,
+   "F1": 0.7840909090909091,
+   "RHR": 0.12790697674418605,
+   "FDC": 1.0,
+   "VR": 0.7352941176470589,
+   "Load": 0.5164835164835165
+  },
+  "B6 Review all failures": {
+   "P": 0.8059227419393926,
+   "R": 0.7802500000000001,
+   "F1": 0.7926382581249846,
+   "RHR": 0.16800874879057587,
+   "FDC": 0.9425,
+   "VR": 0.8522549019607844,
+   "Load": 0.6428571428571429
+  },
+  "B6 Review all failures (perfect reviewer)": {
+   "P": 0.8571428571428571,
+   "R": 0.825,
+   "F1": 0.8407643312101911,
+   "RHR": 0.13333333333333333,
+   "FDC": 1.0,
+   "VR": 0.8921568627450981,
+   "Load": 0.6428571428571429
+  }
+ },
+ "class_recall": {
+  "H1": {
+   "OracleGuard (auto)": 1.0,
+   "B5 Execution + mutation": 1.0
+  },
+  "H2": {
+   "OracleGuard (auto)": 0.9375,
+   "B5 Execution + mutation": 0.8125
+  },
+  "H3": {
+   "OracleGuard (auto)": 0.9,
+   "B5 Execution + mutation": 0.8
+  },
+  "H4": {
+   "OracleGuard (auto)": 0.8181818181818182,
+   "B5 Execution + mutation": 0.8181818181818182
+  },
+  "H5": {
+   "OracleGuard (auto)": 0.6666666666666666,
+   "B5 Execution + mutation": 0.6666666666666666
+  },
+  "H6": {
+   "OracleGuard (auto)": null,
+   "B5 Execution + mutation": null
+  }
+ },
+ "bootstrap_ci_by_operation": {
+  "OG_F1": [
+   0.4596379978374482,
+   0.7466832740213524
+  ],
+  "B5_F1": [
+   0.46659420289855075,
+   0.734891074547293
+  ],
+  "diff_F1": [
+   -0.026280163349938903,
+   0.04318407692593122
+  ],
+  "OG_RHR": [
+   0.10810810810810811,
+   0.5477443609022555
+  ],
+  "B5_RHR": [
+   0.11897840531561461,
+   0.5455086580086579
+  ],
+  "OG_AUROC": [
+   0.46094296313420335,
+   0.68605248227873
+  ]
+ },
+ "pilot_retrained_lr": {
+  "AUROC": 0.43762254901960784,
+  "n": 182
+ },
+ "queue": {
+  "load": 0.5164835164835165,
+  "revealing_queued": 1.0
+ },
+ "agreement": {
+  "n": 36,
+  "kappa_binary": 0.6746987951807228,
+  "kappa_7class": 0.24669603524229078,
+  "raw_agreement_7class": 0.4722222222222222
+ }
+}

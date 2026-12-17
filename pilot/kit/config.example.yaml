@@ -1,0 +1,37 @@
+# Copy to config.yaml and edit. Everything the paper needs to report is taken from this file.
+run_dir: run_petstore
+seed: 0
+date: "2026-12-XX"              # the day you run the pilot
+
+service:
+  name: Swagger Petstore
+  version: "1.0.27"              # from GET /api/v3/openapi.json -> info.version, or the Docker tag
+  base_url: http://localhost:8080/api/v3
+  openapi: http://localhost:8080/api/v3/openapi.json
+
+llm:
+  # Option A (default): a local open-weights model through Ollama (no data leaves your machine)
+  provider: openai               # OpenAI-compatible endpoint
+  base_url: http://localhost:11434/v1
+  model: qwen2.5-coder:7b
+  note: "Qwen2.5-Coder 7B Instruct, Q4_K_M, via Ollama"   # free text copied into the paper
+  # Option B: a hosted model
+  # provider: anthropic
+  # model: claude-haiku-4-5     # check the exact id in the provider's docs
+  # api_key_env: ANTHROPIC_API_KEY
+  # Option C: OpenAI or any OpenAI-compatible host
+  # provider: openai
+  # base_url: https://api.openai.com/v1
+  # model: gpt-4o-mini
+  # api_key_env: OPENAI_API_KEY
+  max_tokens: 3000
+
+temperature: 0.7                 # sampling temperature for generation and resamples
+tests_per_operation: 4           # 19 operations x 4 tests -> roughly 250-350 assertions
+k_resamples: 5                   # regenerations per test for signal C
+n_runs: 5                        # executions per test for signals E and D
+faults: faults.yaml
+proxy_port: 8081
+second_rater_share: 0.2          # share of assertions in the blind second-rater sheet
+use_second_rater: true
+rho: 0.8                         # retention target for the triage queue (as in the article)

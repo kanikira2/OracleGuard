@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Code Ocean entry point: results are written to /results as the platform expects.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONPATH="$PWD/src"
+python -c "from synthapi.experiments import main; main(outdir='/results')"
+python -m synthapi.tables /results/results.json /results/tables
+python -m synthapi.figures /results/results.json /results/figures

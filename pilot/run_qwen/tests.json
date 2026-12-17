@@ -1,0 +1,2218 @@
+[
+ {
+  "intent": "Ensure a new pet is added successfully with a JSON payload",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "doggie",
+     "photoUrls": [
+      "http://example.com/doggie.jpg"
+     ]
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/pet/{{petId}}",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$.id",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "eq",
+    "target": "$.name",
+    "value": "doggie",
+    "_C": 1.0
+   },
+   {
+    "kind": "length_gte",
+    "target": "$.photoUrls",
+    "value": 1,
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "POST /pet",
+  "tid": "T000"
+ },
+ {
+  "intent": "Ensure a new pet is added successfully with an XML payload",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "header": {
+     "Content-Type": "application/xml"
+    },
+    "body": "<pet><name>doggie</name><photoUrls><photoUrl>http://example.com/doggie.jpg</photoUrl></photoUrls></pet>",
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/pet/{{petId}}",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$.id",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "eq",
+    "target": "$.name",
+    "value": "doggie",
+    "_C": 1.0
+   },
+   {
+    "kind": "length_gte",
+    "target": "$.photoUrls",
+    "value": 1,
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "POST /pet",
+  "tid": "T001"
+ },
+ {
+  "intent": "Ensure an error is returned when creating a pet without required fields",
+  "request": {
+   "method": "POST",
+   "path": "/pet",
+   "json": {
+    "name": "doggie"
+   },
+   "expected_status": 400
+  },
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 1.0
+   }
+  ],
+  "operation": "POST /pet",
+  "tid": "T002"
+ },
+ {
+  "intent": "Verifies that pets with status 'available' are returned successfully.",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/pet/findByStatus",
+   "query": {
+    "status": "available"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "length_gte",
+    "target": "$",
+    "value": 1,
+    "_C": 1.0
+   },
+   {
+    "kind": "in",
+    "target": "$[*].status",
+    "value": [
+     "available"
+    ],
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$[*].id",
+    "value": "integer",
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$[*].name",
+    "value": "string",
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$[*].photoUrls",
+    "value": "array",
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$[*].tags",
+    "value": "array",
+    "_C": 0.0
+   }
+  ],
+  "operation": "GET /pet/findByStatus",
+  "tid": "T003"
+ },
+ {
+  "intent": "Verifies that the API returns a 400 error when an invalid status value is provided.",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/pet/findByStatus",
+   "query": {
+    "status": "unknown"
+   },
+   "json": null
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.name",
+    "_C": 0.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.category",
+    "_C": 0.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.photoUrls",
+    "_C": 0.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.tags",
+    "_C": 0.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.status",
+    "_C": 0.0
+   }
+  ],
+  "operation": "GET /pet/findByStatus",
+  "tid": "T004"
+ },
+ {
+  "intent": "Verifies that pets with multiple status values can be filtered correctly.",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/pet/findByStatus",
+   "query": {
+    "status": "pending,sold"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "length_gte",
+    "target": "$",
+    "value": 1,
+    "_C": 1.0
+   },
+   {
+    "kind": "in",
+    "target": "$[*].status",
+    "value": [
+     "pending",
+     "sold"
+    ],
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "type_is",
+    "target": "$[*].id",
+    "value": "integer",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "type_is",
+    "target": "$[*].name",
+    "value": "string",
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "type_is",
+    "target": "$[*].photoUrls",
+    "value": "array",
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$[*].tags",
+    "value": "array",
+    "_C": 0.0
+   }
+  ],
+  "operation": "GET /pet/findByStatus",
+  "tid": "T005"
+ },
+ {
+  "intent": "Finds pets with a valid tag",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "testDog",
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/pet/findByTags",
+   "query": {
+    "tags": "friendly"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "length_gte",
+    "target": "$",
+    "value": 1,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$[0].name",
+    "value": "testDog",
+    "_C": 0.0
+   },
+   {
+    "kind": "in",
+    "target": "$[0].status",
+    "value": [
+     "available",
+     "pending",
+     "sold"
+    ],
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "type_is",
+    "target": "$[0].id",
+    "value": "integer",
+    "_C": 1.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$[0].id",
+    "_C": 0.0
+   }
+  ],
+  "operation": "GET /pet/findByTags",
+  "tid": "T006"
+ },
+ {
+  "intent": "Finds no pets with an invalid tag",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/pet/findByTags",
+   "query": {
+    "tags": "invalidTag"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "length_eq",
+    "target": "$",
+    "value": 0,
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "GET /pet/findByTags",
+  "tid": "T007"
+ },
+ {
+  "intent": "Handles multiple tags",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "testCat",
+     "status": "pending"
+    },
+    "save": {
+     "petId1": "$.id"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "testFish",
+     "status": "sold"
+    },
+    "save": {
+     "petId2": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/pet/findByTags",
+   "query": {
+    "tags": "pending,sold"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "length_eq",
+    "target": "$",
+    "value": 2,
+    "_C": 0.0
+   },
+   {
+    "kind": "eq",
+    "target": "$[0].name",
+    "value": "testCat",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "eq",
+    "target": "$[1].name",
+    "value": "testFish",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "in",
+    "target": "$[0].status",
+    "value": [
+     "pending",
+     "sold"
+    ],
+    "_C": 0.0
+   },
+   {
+    "kind": "in",
+    "target": "$[1].status",
+    "value": [
+     "pending",
+     "sold"
+    ],
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$[0].id",
+    "value": "integer",
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$[1].id",
+    "value": "integer",
+    "_C": 0.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$[0].id",
+    "_C": 0.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$[1].id",
+    "_C": 0.0
+   }
+  ],
+  "operation": "GET /pet/findByTags",
+  "tid": "T008"
+ },
+ {
+  "intent": "Retrieve a pet by its valid ID and verify the response",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "doggie",
+     "photoUrls": [
+      "http://example.com/doggie.jpg"
+     ],
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/pet/{{petId}}",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "eq",
+    "target": "$.name",
+    "value": "doggie",
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "length_eq",
+    "target": "$.photoUrls",
+    "value": 1,
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "in",
+    "target": "$.status",
+    "value": [
+     "available",
+     "pending",
+     "sold"
+    ],
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "GET /pet/{petId}",
+  "tid": "T009"
+ },
+ {
+  "intent": "Attempt to retrieve a pet with an invalid ID and verify the response",
+  "request": {
+   "method": "GET",
+   "path": "/pet/9999999999",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 404,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 404,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "absent",
+    "target": "$.name",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "GET /pet/{petId}",
+  "tid": "T010"
+ },
+ {
+  "intent": "Attempt to retrieve a pet with a zero ID and verify the response",
+  "request": {
+   "method": "GET",
+   "path": "/pet/0",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.name",
+    "_C": 0.0
+   }
+  ],
+  "operation": "GET /pet/{petId}",
+  "tid": "T011"
+ },
+ {
+  "intent": "Updates a pet's status",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "doggie",
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "POST",
+   "path": "/pet/{{petId}}",
+   "query": {
+    "status": "sold"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.status",
+    "value": "sold",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "ne",
+    "target": "$.status",
+    "value": "available",
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "POST /pet/{petId}",
+  "tid": "T012"
+ },
+ {
+  "intent": "Fails to update a pet with an invalid petId",
+  "setup": [],
+  "request": {
+   "method": "POST",
+   "path": "/pet/-1",
+   "query": {
+    "status": "sold"
+   },
+   "json": null
+  },
+  "expected_status": 405,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 405,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.0
+   }
+  ],
+  "operation": "POST /pet/{petId}",
+  "tid": "T013"
+ },
+ {
+  "intent": "Updates a pet's name",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "doggie",
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "POST",
+   "path": "/pet/{{petId}}",
+   "query": {
+    "name": "fluffy"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.name",
+    "value": "fluffy",
+    "_C": 1.0
+   },
+   {
+    "kind": "ne",
+    "target": "$.name",
+    "value": "doggie",
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 1.0
+   }
+  ],
+  "operation": "POST /pet/{petId}",
+  "tid": "T014"
+ },
+ {
+  "intent": "Delete an existing pet by ID and verify successful deletion",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "testPet",
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "DELETE",
+   "path": "/pet/{{petId}}",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "eq",
+    "target": "$",
+    "value": true,
+    "_C": 0.0
+   }
+  ],
+  "operation": "DELETE /pet/{petId}",
+  "tid": "T015"
+ },
+ {
+  "intent": "Attempt to delete a non-existent pet by ID and verify error response",
+  "setup": [],
+  "request": {
+   "method": "DELETE",
+   "path": "/pet/1234567890",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 404,
+  "assertions": [
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.0
+   }
+  ],
+  "operation": "DELETE /pet/{petId}",
+  "tid": "T016"
+ },
+ {
+  "intent": "Delete a pet with an API key and verify successful deletion",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "testPet",
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "DELETE",
+   "path": "/pet/{{petId}}",
+   "query": {},
+   "json": null,
+   "headers": {
+    "api_key": "testKey"
+   }
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "eq",
+    "target": "$",
+    "value": true,
+    "_C": 0.0
+   }
+  ],
+  "operation": "DELETE /pet/{petId}",
+  "tid": "T017"
+ },
+ {
+  "intent": "Uploads an image to a pet and verifies the response",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "testPet",
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "POST",
+   "path": "/pet/{{petId}}/uploadImage",
+   "query": {
+    "additionalMetadata": "test metadata"
+   },
+   "json": null,
+   "headers": {
+    "Content-Type": "image/png"
+   },
+   "body": "iVBORw0KGgoAAAANSUhEUgAAAAUA..."
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.code",
+    "value": "integer",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.type",
+    "value": "success",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "notnull",
+    "target": "$.message",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "POST /pet/{petId}/uploadImage",
+  "tid": "T018"
+ },
+ {
+  "intent": "Attempts to upload an image without a pet ID and verifies the error response",
+  "request": {
+   "method": "POST",
+   "path": "/pet/0/uploadImage",
+   "query": {
+    "additionalMetadata": "test metadata"
+   },
+   "json": null,
+   "headers": {
+    "Content-Type": "image/png"
+   },
+   "body": "iVBORw0KGgoAAAANSUhEUgAAAAUA..."
+  },
+  "expected_status": 404,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 404,
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.code",
+    "value": "integer",
+    "_C": 0.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.type",
+    "value": "error",
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "notnull",
+    "target": "$.message",
+    "_C": 0.0
+   }
+  ],
+  "operation": "POST /pet/{petId}/uploadImage",
+  "tid": "T019"
+ },
+ {
+  "intent": "Attempts to upload an image with an invalid content type and verifies the error response",
+  "request": {
+   "method": "POST",
+   "path": "/pet/{{petId}}/uploadImage",
+   "query": {
+    "additionalMetadata": "test metadata"
+   },
+   "json": null,
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body": "{\"key\": \"value\"}"
+  },
+  "expected_status": 415,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 415,
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.code",
+    "value": "integer",
+    "_C": 0.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.type",
+    "value": "error",
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "notnull",
+    "target": "$.message",
+    "_C": 0.0
+   }
+  ],
+  "operation": "POST /pet/{petId}/uploadImage",
+  "tid": "T020"
+ },
+ {
+  "intent": "Checks that the inventory status is returned successfully with a 200 status code",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/store/inventory",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$",
+    "value": "object",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "notnull",
+    "target": "$.available",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "notnull",
+    "target": "$.pending",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "notnull",
+    "target": "$.sold",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "GET /store/inventory",
+  "tid": "T021"
+ },
+ {
+  "intent": "Checks that the inventory status is returned successfully with a 200 status code and all values are integers",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/store/inventory",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.available",
+    "value": "integer",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "type_is",
+    "target": "$.pending",
+    "value": "integer",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "type_is",
+    "target": "$.sold",
+    "value": "integer",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "GET /store/inventory",
+  "tid": "T022"
+ },
+ {
+  "intent": "Checks that the inventory status is returned successfully with a 200 status code and all values are non-negative",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/store/inventory",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "range",
+    "target": "$.available",
+    "lo": 0,
+    "hi": 1000,
+    "_C": 0.0
+   },
+   {
+    "kind": "range",
+    "target": "$.pending",
+    "lo": 0,
+    "hi": 1000,
+    "_C": 0.0
+   },
+   {
+    "kind": "range",
+    "target": "$.sold",
+    "lo": 0,
+    "hi": 1000,
+    "_C": 0.0
+   }
+  ],
+  "operation": "GET /store/inventory",
+  "tid": "T023"
+ },
+ {
+  "intent": "Check successful order placement",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "TestPet",
+     "photoUrls": [
+      "http://example.com/test.jpg"
+     ],
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "POST",
+   "path": "/store/order",
+   "json": {
+    "petId": "{{petId}}",
+    "quantity": 1,
+    "status": "placed"
+   }
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$.id",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "eq",
+    "target": "$.petId",
+    "value": "{{petId}}",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.quantity",
+    "value": 1,
+    "_C": 1.0
+   },
+   {
+    "kind": "in",
+    "target": "$.status",
+    "value": [
+     "placed",
+     "approved",
+     "delivered"
+    ],
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "type_is",
+    "target": "$.complete",
+    "value": "boolean",
+    "_C": 0.0
+   }
+  ],
+  "operation": "POST /store/order",
+  "tid": "T024"
+ },
+ {
+  "intent": "Check error when placing order with invalid pet ID",
+  "setup": [],
+  "request": {
+   "method": "POST",
+   "path": "/store/order",
+   "json": {
+    "petId": -1,
+    "quantity": 1,
+    "status": "placed"
+   }
+  },
+  "expected_status": 405,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 405,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "POST /store/order",
+  "tid": "T025"
+ },
+ {
+  "intent": "Check error when placing order with negative quantity",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/pet",
+    "json": {
+     "name": "TestPet",
+     "photoUrls": [
+      "http://example.com/test.jpg"
+     ],
+     "status": "available"
+    },
+    "save": {
+     "petId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "POST",
+   "path": "/store/order",
+   "json": {
+    "petId": "{{petId}}",
+    "quantity": -1,
+    "status": "placed"
+   }
+  },
+  "expected_status": 405,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 405,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "POST /store/order",
+  "tid": "T026"
+ },
+ {
+  "intent": "Verify a valid order ID returns a successful response with the correct order details.",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/store/order",
+    "json": {
+     "petId": 198772,
+     "quantity": 7,
+     "shipDate": "2023-04-30T12:34:56Z",
+     "status": "approved",
+     "complete": true
+    },
+    "save": {
+     "orderId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/store/order/{{orderId}}",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "eq",
+    "target": "$.status",
+    "value": "approved",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "range",
+    "target": "$.quantity",
+    "lo": 1,
+    "hi": 10,
+    "_C": 0.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$.petId",
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 0.0
+   },
+   {
+    "kind": "in",
+    "target": "$.status",
+    "value": [
+     "placed",
+     "approved",
+     "delivered"
+    ],
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "GET /store/order/{orderId}",
+  "tid": "T027"
+ },
+ {
+  "intent": "Verify an invalid order ID returns a 404 error.",
+  "request": {
+   "method": "GET",
+   "path": "/store/order/0",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 404,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 404,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "GET /store/order/{orderId}",
+  "tid": "T028"
+ },
+ {
+  "intent": "Verify an order ID with a value outside the allowed range returns a 400 error.",
+  "request": {
+   "method": "GET",
+   "path": "/store/order/10",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "GET /store/order/{orderId}",
+  "tid": "T029"
+ },
+ {
+  "intent": "Ensure a valid order ID can delete an order successfully",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/store/order",
+    "json": {
+     "petId": 101,
+     "quantity": 1,
+     "shipToAddress": {
+      "street": "123 Main St",
+      "city": "Anytown",
+      "state": "CA",
+      "zip": "12345"
+     }
+    },
+    "save": {
+     "orderId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "DELETE",
+   "path": "/store/order/{{orderId}}"
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   }
+  ],
+  "operation": "DELETE /store/order/{orderId}",
+  "tid": "T030"
+ },
+ {
+  "intent": "Ensure an invalid order ID returns a 400 status",
+  "request": {
+   "method": "DELETE",
+   "path": "/store/order/9999"
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.message",
+    "value": "Invalid ID supplied",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "DELETE /store/order/{orderId}",
+  "tid": "T031"
+ },
+ {
+  "intent": "Ensure attempting to delete a non-existent order returns a 404 status",
+  "request": {
+   "method": "DELETE",
+   "path": "/store/order/1"
+  },
+  "expected_status": 404,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 404,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.message",
+    "value": "Order not found",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "DELETE /store/order/{orderId}",
+  "tid": "T032"
+ },
+ {
+  "intent": "Verify creating a new user with valid data returns a 200 status and includes all expected fields.",
+  "request": {
+   "method": "POST",
+   "path": "/user",
+   "json": {
+    "id": 10,
+    "username": "theUser",
+    "firstName": "John",
+    "lastName": "James",
+    "email": "john@email.com",
+    "password": "12345",
+    "phone": "12345",
+    "userStatus": 1
+   }
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.id",
+    "value": 10,
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "eq",
+    "target": "$.username",
+    "value": "theUser",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.firstName",
+    "value": "John",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.lastName",
+    "value": "James",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.email",
+    "value": "john@email.com",
+    "_C": 1.0
+   }
+  ],
+  "operation": "POST /user",
+  "tid": "T033"
+ },
+ {
+  "intent": "Verify creating a user with missing required fields returns a 400 status.",
+  "request": {
+   "method": "POST",
+   "path": "/user",
+   "json": {
+    "username": "theUser",
+    "email": "john@email.com"
+   }
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$.message",
+    "_C": 0.0
+   }
+  ],
+  "operation": "POST /user",
+  "tid": "T034"
+ },
+ {
+  "intent": "Verify creating a user with an existing username returns a 400 status.",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/user",
+    "json": {
+     "id": 11,
+     "username": "existingUser",
+     "firstName": "Existing",
+     "lastName": "User",
+     "email": "existing@email.com",
+     "password": "12345",
+     "phone": "12345",
+     "userStatus": 1
+    }
+   }
+  ],
+  "request": {
+   "method": "POST",
+   "path": "/user",
+   "json": {
+    "id": 12,
+    "username": "existingUser",
+    "firstName": "Another",
+    "lastName": "User",
+    "email": "another@email.com",
+    "password": "12345",
+    "phone": "12345",
+    "userStatus": 1
+   }
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$.message",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "POST /user",
+  "tid": "T035"
+ },
+ {
+  "intent": "Creates a list of users and verifies the successful response",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/user/createWithList",
+    "json": [
+     {
+      "id": 10,
+      "username": "user10",
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "john.doe@example.com",
+      "password": "password123",
+      "phone": "1234567890",
+      "userStatus": 1
+     },
+     {
+      "id": 11,
+      "username": "user11",
+      "firstName": "Jane",
+      "lastName": "Doe",
+      "email": "jane.doe@example.com",
+      "password": "password456",
+      "phone": "0987654321",
+      "userStatus": 2
+     }
+    ]
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/user/10",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.username",
+    "value": "user10",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.userStatus",
+    "value": 1,
+    "_C": 0.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 0.0
+   },
+   {
+    "kind": "length_gte",
+    "target": "$",
+    "value": 1,
+    "_C": 0.0
+   },
+   {
+    "kind": "contains",
+    "target": "$",
+    "value": {
+     "username": "user10"
+    },
+    "_C": 0.0
+   }
+  ],
+  "operation": "POST /user/createWithList",
+  "tid": "T036"
+ },
+ {
+  "intent": "Fails to create a user with an invalid email format",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/user/createWithList",
+    "json": [
+     {
+      "id": 12,
+      "username": "user12",
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "invalidemail",
+      "password": "password789",
+      "phone": "1234567890",
+      "userStatus": 1
+     }
+    ]
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/user/12",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.username",
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.email",
+    "_C": 1.0
+   }
+  ],
+  "operation": "POST /user/createWithList",
+  "tid": "T037"
+ },
+ {
+  "intent": "Fails to create a user with a missing required field",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/user/createWithList",
+    "json": [
+     {
+      "id": 13,
+      "username": "user13",
+      "firstName": "John",
+      "lastName": "Doe",
+      "password": "password101",
+      "phone": "1234567890",
+      "userStatus": 1
+     }
+    ]
+   }
+  ],
+  "request": {
+   "method": "GET",
+   "path": "/user/13",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.username",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "absent",
+    "target": "$.email",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "POST /user/createWithList",
+  "tid": "T038"
+ },
+ {
+  "intent": "Verifies successful login with valid credentials",
+  "request": {
+   "method": "GET",
+   "path": "/user/login",
+   "query": {
+    "username": "user1",
+    "password": "password1"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "type_is",
+    "target": "$",
+    "value": "string",
+    "_C": 0.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$.X-Rate-Limit",
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "notnull",
+    "target": "$.X-Expires-After",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "GET /user/login",
+  "tid": "T039"
+ },
+ {
+  "intent": "Verifies error response for invalid password",
+  "request": {
+   "method": "GET",
+   "path": "/user/login",
+   "query": {
+    "username": "user1",
+    "password": "wrongpassword"
+   },
+   "json": null
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$",
+    "value": "Invalid username/password supplied",
+    "_C": 0.0
+   }
+  ],
+  "operation": "GET /user/login",
+  "tid": "T040"
+ },
+ {
+  "intent": "Verifies error response for missing credentials",
+  "request": {
+   "method": "GET",
+   "path": "/user/login",
+   "query": {
+    "username": "",
+    "password": ""
+   },
+   "json": null
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$",
+    "value": "Invalid username/password supplied",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "GET /user/login",
+  "tid": "T041"
+ },
+ {
+  "intent": "Check successful logout operation",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/user/logout",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   }
+  ],
+  "operation": "GET /user/logout",
+  "tid": "T042"
+ },
+ {
+  "intent": "Ensure logout operation does not require authentication",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/user/logout",
+   "query": {},
+   "json": null,
+   "headers": {
+    "Authorization": "Bearer invalid_token"
+   }
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   }
+  ],
+  "operation": "GET /user/logout",
+  "tid": "T043"
+ },
+ {
+  "intent": "Retrieve an existing user by username",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/user/user1",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.username",
+    "value": "user1",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "notnull",
+    "target": "$.id",
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "absent",
+    "target": "$.password",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "GET /user/{username}",
+  "tid": "T044"
+ },
+ {
+  "intent": "Attempt to retrieve a non-existent user by username",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/user/nonexistentuser",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 404,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 404,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.username",
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 1.0
+   }
+  ],
+  "operation": "GET /user/{username}",
+  "tid": "T045"
+ },
+ {
+  "intent": "Retrieve a user with a query parameter",
+  "setup": [],
+  "request": {
+   "method": "GET",
+   "path": "/user/user1",
+   "query": {
+    "status": "active"
+   },
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.username",
+    "value": "user1",
+    "_C": 1.0
+   },
+   {
+    "kind": "notnull",
+    "target": "$.id",
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "type_is",
+    "target": "$.id",
+    "value": "integer",
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.password",
+    "_C": 1.0
+   }
+  ],
+  "operation": "GET /user/{username}",
+  "tid": "T046"
+ },
+ {
+  "intent": "Verify updating an existing user with valid data returns a 200 status and updates the user details.",
+  "setup": [
+   {
+    "method": "PUT",
+    "path": "/user/{{uid_str}}",
+    "json": {
+     "id": 10,
+     "username": "{{uid_str}}",
+     "firstName": "John",
+     "lastName": "Doe",
+     "email": "john.doe@example.com",
+     "password": "password123",
+     "phone": "1234567890",
+     "userStatus": 1
+    },
+    "save": {
+     "userId": "$.id"
+    }
+   }
+  ],
+  "request": {
+   "method": "PUT",
+   "path": "/user/{{uid_str}}",
+   "query": {},
+   "json": {
+    "id": 10,
+    "username": "{{uid_str}}",
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "jane.doe@example.com",
+    "password": "newpassword123",
+    "phone": "0987654321",
+    "userStatus": 2
+   }
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 0.6666666666666666
+   },
+   {
+    "kind": "eq",
+    "target": "$.id",
+    "value": 10,
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.username",
+    "value": "{{uid_str}}",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.firstName",
+    "value": "Jane",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.lastName",
+    "value": "Doe",
+    "_C": 1.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.email",
+    "value": "jane.doe@example.com",
+    "_C": 1.0
+   }
+  ],
+  "operation": "PUT /user/{username}",
+  "tid": "T047"
+ },
+ {
+  "intent": "Verify updating a non-existent user returns a 404 status.",
+  "request": {
+   "method": "PUT",
+   "path": "/user/nonexistentuser",
+   "query": {},
+   "json": {
+    "id": 11,
+    "username": "nonexistentuser",
+    "firstName": "Invalid",
+    "lastName": "User",
+    "email": "invalid@example.com",
+    "password": "password123",
+    "phone": "1234567890",
+    "userStatus": 1
+   }
+  },
+  "expected_status": 404,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 404,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 0.6666666666666666
+   }
+  ],
+  "operation": "PUT /user/{username}",
+  "tid": "T048"
+ },
+ {
+  "intent": "Verify updating a user with an empty username returns a 400 status.",
+  "request": {
+   "method": "PUT",
+   "path": "/user/",
+   "query": {},
+   "json": {
+    "id": 12,
+    "username": "",
+    "firstName": "Invalid",
+    "lastName": "User",
+    "email": "invalid@example.com",
+    "password": "password123",
+    "phone": "1234567890",
+    "userStatus": 1
+   }
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$.id",
+    "_C": 1.0
+   }
+  ],
+  "operation": "PUT /user/{username}",
+  "tid": "T049"
+ },
+ {
+  "intent": "Ensure a user can be deleted successfully",
+  "setup": [
+   {
+    "method": "POST",
+    "path": "/user",
+    "json": {
+     "username": "{{uid_str}}",
+     "email": "{{uid_str}}@example.com"
+    },
+    "save": {
+     "username": "$.username"
+    }
+   }
+  ],
+  "request": {
+   "method": "DELETE",
+   "path": "/user/{{username}}",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 200,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 200,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$",
+    "_C": 0.3333333333333333
+   },
+   {
+    "kind": "notnull",
+    "target": "$.username",
+    "_C": 0.0
+   },
+   {
+    "kind": "eq",
+    "target": "$.username",
+    "value": "{{uid_str}}",
+    "_C": 0.0
+   }
+  ],
+  "operation": "DELETE /user/{username}",
+  "tid": "T050"
+ },
+ {
+  "intent": "Ensure a 404 is returned when trying to delete a non-existent user",
+  "setup": [],
+  "request": {
+   "method": "DELETE",
+   "path": "/user/non_existent_user",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 404,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 404,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$",
+    "_C": 0.3333333333333333
+   }
+  ],
+  "operation": "DELETE /user/{username}",
+  "tid": "T051"
+ },
+ {
+  "intent": "Ensure a 400 is returned when trying to delete a user with an invalid username",
+  "setup": [],
+  "request": {
+   "method": "DELETE",
+   "path": "/user/invalid_user!",
+   "query": {},
+   "json": null
+  },
+  "expected_status": 400,
+  "assertions": [
+   {
+    "kind": "status_eq",
+    "value": 400,
+    "_C": 1.0
+   },
+   {
+    "kind": "absent",
+    "target": "$",
+    "_C": 0.0
+   }
+  ],
+  "operation": "DELETE /user/{username}",
+  "tid": "T052"
+ }
+]
